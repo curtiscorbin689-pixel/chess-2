@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#111411" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Boardroom" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="./app-icon.svg" />
+    <link rel="apple-touch-icon" href="./app-icon.svg" />
+    <meta
+      name="description"
+      content="Use your camera to view a chess position, set it up on the board, and find the best move with Stockfish."
+    />
+    <title>Boardroom — Chess Camera Analyzer</title>
+    <script type="module" crossorigin src="/chess-2/assets/index-DIUW7lUh.js"></script>
+    <link rel="stylesheet" crossorigin href="/chess-2/assets/index-6dfXkuW1.css">
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="Boardroom home">
+          <span class="brand-mark" aria-hidden="true">♞</span>
+          <span>boardroom</span>
+        </a>
+        <div class="engine-badge">
+          <span class="status-dot"></span>
+          <span>STOCKFISH 19</span>
+        </div>
+      </header>
+
+      <main>
+        <section class="intro">
+          <div class="eyebrow"><span></span> YOUR OVER-THE-BOARD ANALYST</div>
+          <h1>See the board.<br /><span>Find your move.</span></h1>
+          <p>Point your camera at a game, set the position, and let Stockfish do the thinking.</p>
+        </section>
+
+        <div class="workspace">
+          <section class="board-panel panel" aria-label="Position editor">
+            <div class="panel-heading">
+              <div>
+                <span class="step-label">01 / POSITION</span>
+                <h2>Set up the board</h2>
+              </div>
+              <button id="reset-board" class="text-button" type="button">Reset position</button>
+            </div>
+
+            <div class="board-wrap">
+              <div class="board-frame">
+                <div id="chessboard" class="chessboard" role="grid" aria-label="Editable chessboard"></div>
+              </div>
+              <div class="board-legend">
+                <span><i class="legend-dot light"></i> White</span>
+                <span><i class="legend-dot dark"></i> Black</span>
+                <button id="flip-board" class="flip-button" type="button" aria-label="Flip board">
+                  <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5h10M5 5l3-3M5 5l3 3M15 15H5m10 0-3-3m3 3-3 3" /></svg>
+                  Flip board
+                </button>
+              </div>
+            </div>
+
+            <div class="piece-picker">
+              <div class="picker-heading">
+                <span>Tap a piece, then tap a square</span>
+                <button id="erase-piece" class="erase-button" type="button" aria-pressed="false">
+                  <span aria-hidden="true">⌫</span> Erase
+                </button>
+              </div>
+              <div class="piece-row" aria-label="White pieces">
+                <span class="piece-side-label">W</span>
+                <div id="white-pieces" class="piece-buttons"></div>
+              </div>
+              <div class="piece-row" aria-label="Black pieces">
+                <span class="piece-side-label black-label">B</span>
+                <div id="black-pieces" class="piece-buttons"></div>
+              </div>
+            </div>
+            <details class="castling-editor">
+              <summary>Advanced position options</summary>
+              <div class="castling-options" role="group" aria-label="Castling rights">
+                <label><input type="checkbox" data-right="K" checked /> White O-O</label>
+                <label><input type="checkbox" data-right="Q" checked /> White O-O-O</label>
+                <label><input type="checkbox" data-right="k" checked /> Black O-O</label>
+                <label><input type="checkbox" data-right="q" checked /> Black O-O-O</label>
+              </div>
+            </details>
+            <p class="position-hint">Camera recognition isn’t automatic—use the live view to reference the board, then place each piece here.</p>
+          </section>
+
+          <aside class="side-column">
+            <section class="camera-panel panel">
+              <div class="panel-heading compact-heading">
+                <div>
+                  <span class="step-label">02 / CAMERA</span>
+                  <h2>Board view</h2>
+                </div>
+                <span id="camera-state" class="camera-state">CAMERA OFF</span>
+              </div>
+              <div class="camera-view">
+                <video id="camera-video" autoplay playsinline muted hidden></video>
+                <img id="camera-snapshot" alt="Captured chessboard reference" hidden />
+                <div id="camera-empty" class="camera-empty">
+                  <div class="camera-icon">
+                    <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 10h5l2-3h8l2 3h5v15H5z" /><circle cx="16" cy="17" r="5" /></svg>
+                  </div>
+                  <strong>Your board, in view</strong>
+                  <span>Set your phone above the board</span>
+                </div>
+                <div class="camera-corner top-left"></div><div class="camera-corner top-right"></div>
+                <div class="camera-corner bottom-left"></div><div class="camera-corner bottom-right"></div>
+                <span id="live-tag" class="live-tag" hidden><i></i> LIVE</span>
+              </div>
+              <div class="camera-controls">
+                <button id="camera-toggle" class="camera-button primary-button" type="button">
+                  <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h3l1.5-2h5L14 6h3v10H3z" /><circle cx="10" cy="11" r="3" /></svg>
+                  <span>Start camera</span>
+                </button>
+                <button id="capture-frame" class="capture-button" type="button" disabled>
+                  <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="6.5" /><circle cx="10" cy="10" r="3.5" /></svg>
+                  Capture
+                </button>
+              </div>
+              <p id="camera-message" class="camera-message" role="status">Allow camera access to see your board here.</p>
+            </section>
+
+            <section class="analysis-panel panel">
+              <div class="panel-heading compact-heading">
+                <div>
+                  <span class="step-label">03 / ANALYSIS</span>
+                  <h2>Who’s to move?</h2>
+                </div>
+              </div>
+              <div class="side-selector" role="group" aria-label="Side to move">
+                <button class="side-choice active" data-color="w" type="button" aria-pressed="true">
+                  <span class="side-piece white-king">♔</span> White
+                </button>
+                <button class="side-choice" data-color="b" type="button" aria-pressed="false">
+                  <span class="side-piece black-king">♚</span> Black
+                </button>
+              </div>
+              <button id="analyze-button" class="analyze-button" type="button">
+                <span class="analyze-label">Find best move</span>
+                <span class="analyze-arrow" aria-hidden="true">↗</span>
+              </button>
+
+              <div id="analysis-result" class="analysis-result" aria-live="polite">
+                <div class="result-placeholder">
+                  <span class="sparkle" aria-hidden="true">✳</span>
+                  <span>Your best move will appear here</span>
+                </div>
+              </div>
+              <div class="engine-footer">
+                <span>POWERED BY STOCKFISH</span>
+                <span id="engine-depth">DEPTH 15</span>
+              </div>
+            </section>
+          </aside>
+        </div>
+      </main>
+      <footer class="footer"><span>BOARDROOM</span><span>Private by design. Your camera stays on this device.</span></footer>
+    </div>
+  </body>
+</html>

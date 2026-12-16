@@ -1,0 +1,19 @@
+{
+  "name": "Boardroom Chess Analyzer",
+  "short_name": "Boardroom",
+  "description": "Analyze chess positions with Stockfish and your camera.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#111411",
+  "theme_color": "#111411",
+  "icons": [
+    {
+      "src": "./app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
